@@ -767,6 +767,35 @@ footer b{ color:var(--text-2); font-weight:700; }
   display:block; margin-top:1px; font-size:11px; font-weight:800;
   font-variant-numeric:tabular-nums; color:var(--text-3); white-space:nowrap;
 }
+/* 폰에서는 시세 5칸을 한 줄 · 작게 (12-01) */
+@media (max-width:640px){
+  .hero-row .market{ display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+  .hero-row .mkt--bi{ grid-column:span 2; }
+  .hero-row .market__note{ grid-column:1 / -1; }
+  .hero-row .mkt{ min-width:0; padding:6px 6px; }
+  .mkt__k{ font-size:9.5px; letter-spacing:0; overflow:hidden; text-overflow:ellipsis; }
+  .mkt__v{ font-size:13px; letter-spacing:-.04em; overflow:hidden; text-overflow:ellipsis; }
+  .mkt__c{ font-size:9px; overflow:hidden; text-overflow:ellipsis; }
+}
+/* BI 목표대비 요약 (12-01) */
+.bisum{ margin-top:12px; padding:12px 14px; border-radius:var(--r-md); background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-sm); }
+.mkt--bi{ text-decoration:none; color:inherit; border-color:color-mix(in srgb, var(--border) 60%, #2563eb); }
+.bisum summary{ list-style:none; cursor:pointer; } .bisum summary::-webkit-details-marker{ display:none; }
+.bisum:not([open]) .bisum__h{ margin-bottom:0; }
+.bisum__h{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-bottom:8px; font-size:13px; }
+.bisum__h b{ font-size:14px; }
+.bisum__sw{ display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+.bisum__sw button{ font:inherit; font-size:11.5px; font-weight:700; border:0; background:transparent; color:var(--text-3); padding:3px 10px; cursor:pointer; }
+.bisum__sw button.on{ background:var(--text); color:var(--surface); }
+.bisum__at{ font-size:11.5px; color:var(--text-3); }
+.bisum__go{ margin-left:auto; font-size:12px; font-weight:700; text-decoration:none; color:inherit; opacity:.75; }
+.bisum__wrap{ overflow-x:auto; }
+.bisum__t{ width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; min-width:420px; }
+.bisum__t th, .bisum__t td{ padding:5px 7px; text-align:right; border-bottom:1px solid var(--border); white-space:nowrap; }
+.bisum__t th{ font-size:11px; color:var(--text-3); font-weight:800; }
+.bisum__t td:first-child, .bisum__t th:first-child{ text-align:left; font-weight:800; }
+.bisum__t tr.tot td{ font-weight:800; }
+.bisum__t .ok{ color:#0f9d58; font-weight:800; } .bisum__t .ng{ color:#d9384a; font-weight:800; }
 .mkt__c.up{ color:#d9384a; }      /* 국내 관행: 상승 빨강 */
 .mkt__c.down{ color:#1565d8; }    /* 하락 파랑 */
 :root[data-theme="dark"] .mkt__c.up{ color:#ff7b8a; }
@@ -894,11 +923,6 @@ footer b{ color:var(--text-2); font-weight:700; }
           <span class="mkt__v">—</span>
           <span class="mkt__c">&nbsp;</span>
         </div>
-        <div class="mkt" data-k="eurkrw">
-          <span class="mkt__k">원 / 유로</span>
-          <span class="mkt__v">—</span>
-          <span class="mkt__c">&nbsp;</span>
-        </div>
         <div class="mkt" data-k="cnykrw">
           <span class="mkt__k">원 / 위안</span>
           <span class="mkt__v">—</span>
@@ -910,17 +934,34 @@ footer b{ color:var(--text-2); font-weight:700; }
           <span class="mkt__c">&nbsp;</span>
         </div>
         <div class="mkt" data-k="wti">
-          <span class="mkt__k">WTI (서부텍사스)</span>
+          <span class="mkt__k">WTI</span>
           <span class="mkt__v">—</span>
           <span class="mkt__c">&nbsp;</span>
         </div>
-        <div class="mkt" data-k="copper">
-          <span class="mkt__k">구리 (파운드)</span>
+        <!-- 실적현황 두 칸 (12-01) — 유로 · 구리 자리. BI 목표대비 「사업실적」 총계, 억원 -->
+        <a class="mkt mkt--bi" id="bi-cum" href="#bisum" title="BI 목표대비 — 누계 실적 · 누계 목표 달성률">
+          <span class="mkt__k">실적 누계</span>
           <span class="mkt__v">—</span>
           <span class="mkt__c">&nbsp;</span>
-        </div>
+        </a>
+        <a class="mkt mkt--bi" id="bi-year" href="#bisum" title="BI 목표대비 — 연간 목표 대비">
+          <span class="mkt__k">연간 목표 대비</span>
+          <span class="mkt__v">—</span>
+          <span class="mkt__c">&nbsp;</span>
+        </a>
       </div>
     </div>
+
+    <!-- BI 목표대비 (12-01) — 사내 PC 가 매일 08:30 BI 에서 받아 01 /api/bi 에 올린 요약. 단위 억원 -->
+    <details class="bisum" id="bisum" hidden open>
+      <summary class="bisum__h">
+        <b>목표대비 실적 ▾</b>
+        <span class="bisum__sw"><button type="button" data-v="biz">사업실적</button><button type="button" data-v="all" class="on">연구과제 포함</button></span>
+        <span class="bisum__at" id="bisum-at"></span>
+        <a class="bisum__go" href="https://biportal-fiti.vercel.app/" target="_blank" rel="noopener">BI 대시보드 →</a>
+      </summary>
+      <div class="bisum__wrap"><table class="bisum__t" id="bisum-t"></table></div>
+    </details>
 
     <!-- 입찰구매 현황 (씨마켓플레이스 요약) -->
     <section class="bidbar" id="bidbar" hidden>
@@ -1053,7 +1094,7 @@ footer b{ color:var(--text-2); font-weight:700; }
             <span class="ls__s" id="w-month-amt">&nbsp;</span>
           </a>
           <a class="ls" href="https://flower-delivery-dashboard-nu.vercel.app">
-            <span class="ls__k">최근 7일 접수</span>
+            <span class="ls__k">배송 예정</span>
             <span class="ls__v" id="w-recent">—</span>
             <span class="ls__s" id="w-last">&nbsp;</span>
           </a>
@@ -1299,6 +1340,17 @@ footer b{ color:var(--text-2); font-weight:700; }
         <span><b>전자결재 대기함</b><small>결재 대기 문서</small></span>
         <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
       </a>
+      <!-- BI 대시보드(시각화) (12-01) — 설치 안내 페이지. 숫자는 사내망 BI 에서 그 자리에서 받음 -->
+      <a href="https://biportal-fiti.vercel.app/" target="_blank" rel="noopener noreferrer">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></i>
+        <span><b>BI 대시보드</b><small>실적 시각화 · 목표 대비 · 연말 전망</small></span>
+        <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+      <a href="http://bi.fiti.re.kr:8888/fiti-bi/jsp/bi/frame/bi_portal_main.jsp" target="_blank" rel="noopener noreferrer">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6"/></svg></i>
+        <span><b>BI 포털</b><small>원본 실적 화면 (사내망)</small></span>
+        <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
     </nav>
   </div>
 
@@ -1528,7 +1580,11 @@ footer b{ color:var(--text-2); font-weight:700; }
     $('#w-month').innerHTML       = num(mo.count) + '<span class="unit">건</span>';
     $('#w-month-amt').textContent = won(mo.amount);
 
-    $('#w-recent').innerHTML = num(s.recent7) + '<span class="unit">건</span>';
+    // 배송 예정(오늘 이후 · 배송완료 제외) — 02 「다가오는 배송건」과 같은 수(11-30). 02 summary 가 옛 판이면 최근 7일 접수로 대신
+    var hasUp = typeof s.upcoming === 'number';
+    $('#w-recent').innerHTML = hasUp ? num(s.upcoming) + '<span class="unit">건</span>' : '—';
+    if (hasUp) { $('#w-last').textContent = s.nextUpcoming ? '가장 빠른 ' + String(s.nextUpcoming).slice(5).replace('-','.') : '예정 없음'; }
+    else
     $('#w-last').textContent = s.lastDate ? '최근 ' + String(s.lastDate).slice(5).replace('-','.') : ' ';
 
     // 최근 3개년 비교 — 데이터가 없는 해는 '—' 로 표시해 공백을 드러냅니다.
@@ -2344,6 +2400,46 @@ footer b{ color:var(--text-2); font-weight:700; }
     .catch(function(){
       failWreath('현황을 불러오지 못했습니다. 카드를 눌러 대시보드에서 확인하세요.');
     });
+})();
+</script>
+<script>
+/* BI 목표대비 실적 (12-01) — 사내 PC(15.BI실적/bi_push.js)가 매일 08:30 BI 「목표대비」 요약표를
+   01 구매현황 /api/bi 에 올리고, 여기서 읽어 시세 줄의 두 칸 + 아래 표로 보여 준다. 단위 억원.
+   자료가 없으면(01 미배포 · 전송 전) 두 칸은 「—」, 표는 숨김. */
+(function () {
+  var API = 'https://procurement-dash-board.vercel.app/api/bi';
+  var box = document.getElementById('bisum'); if (!box) return;
+  var mode = 'all', S = null;
+  var ek = function (v) { return (v / 1e5).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+  var pc = function (r, t) { return t && r > 0 ? Math.round(r / t * 1000) / 10 : 0; };   // 결과가 음수면 BI 처럼 0
+  var cls = function (p) { return p >= 100 ? 'ok' : 'ng'; };
+  function tile(id, v, c, cc) { var el = document.getElementById(id); if (!el) return; el.querySelector('.mkt__v').textContent = v; var x = el.querySelector('.mkt__c'); x.textContent = c; x.className = 'mkt__c ' + (cc || ''); }
+  function draw() {
+    var rows = (S && S[mode]) || []; if (!rows.length) return;
+    var tot = rows.filter(function (r) { return /총계/.test(r[0]); })[0] || rows[rows.length - 1];
+    // r = [구분, 월목표, 월결과, 월%, 누계목표, 누계결과, 누계%, 연간목표, 연간결과, 연간%] (천원)
+    var cp = pc(tot[5], tot[4]), yp = pc(tot[8], tot[7]);
+    tile('bi-cum', ek(tot[5]) + '억', '누계 달성 ' + cp + '%', cp >= 100 ? 'down' : 'up');
+    tile('bi-year', yp + '%', '연간 ' + ek(tot[7]) + '억 중', '');
+    var h = '<tr><th rowspan="2">구분</th><th colspan="3">월계</th><th colspan="3">누계</th><th colspan="3">연간</th></tr>'
+      + '<tr><th>목표</th><th>결과</th><th>달성</th><th>목표</th><th>결과</th><th>달성</th><th>목표</th><th>결과</th><th>달성</th></tr>';
+    var b = rows.map(function (r) {
+      var p1 = pc(r[2], r[1]), p2 = pc(r[5], r[4]), p3 = pc(r[8], r[7]);
+      return '<tr' + (/총계|소계/.test(r[0]) ? ' class="tot"' : '') + '><td>' + r[0] + '</td>'
+        + '<td>' + ek(r[1]) + '</td><td>' + ek(r[2]) + '</td><td class="' + cls(p1) + '">' + p1 + '%</td>'
+        + '<td>' + ek(r[4]) + '</td><td>' + ek(r[5]) + '</td><td class="' + cls(p2) + '">' + p2 + '%</td>'
+        + '<td>' + ek(r[7]) + '</td><td>' + ek(r[8]) + '</td><td>' + p3 + '%</td></tr>';
+    }).join('');
+    document.getElementById('bisum-t').innerHTML = h + b;
+    document.getElementById('bisum-at').textContent = (S.asOf || '') + ' 기준 · 억원';
+    box.hidden = false;
+  }
+  box.querySelectorAll('.bisum__sw button').forEach(function (bt) {
+    bt.addEventListener('click', function (e) { e.preventDefault(); mode = bt.getAttribute('data-v'); box.querySelectorAll('.bisum__sw button').forEach(function (x) { x.classList.toggle('on', x === bt); }); draw(); });
+  });
+  fetch(API, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.summary && (j.summary.all || j.summary.biz)) { S = j.summary; if (!S.all || !S.all.length) mode = 'biz'; draw(); }
+  }).catch(function () {});
 })();
 </script>
 </body>
