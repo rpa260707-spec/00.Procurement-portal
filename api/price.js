@@ -14,8 +14,8 @@ const SOURCE = 'https://price-sand.vercel.app/';
 function setHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  // 10분 캐시 — 2MB짜리 페이지를 자주 받지 않도록 합니다.
-  res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1800');
+  // 2분 캐시 (12-01) — 10분 + 지난 값 30분이던 것을 줄임. 05 에 자료를 올리면 늦어도 3분 안에 포털 카드가 따라옵니다.
+  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=60');
 }
 
 function countMatches(text, re) {
