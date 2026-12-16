@@ -230,6 +230,7 @@ a{ color:inherit; text-decoration:none; }
   display:grid; gap:20px;
   grid-template-columns:repeat(2, minmax(0,1fr));
 }
+.grid > .card--wide{ grid-column:1 / -1; }   /* 두 칸 — 임차관리(옆 카드 높이에 끌려 빈 카드가 되던 것) */
 @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
 
 .card{
@@ -1163,8 +1164,8 @@ footer b{ color:var(--text-2); font-weight:700; }
       </div>
     </article>
 
-    <!-- 5-1. 임차관리 시스템(사업장 임대차)  →  16.임차관리 · Vercel 프로젝트 lease-fiti (12-01). 주소가 다르면 아래 세 곳만 고칠 것 -->
-    <article class="card card--house reveal" style="animation-delay:.27s">
+    <!-- 5-1. 임차관리 시스템(사업장 임대차)  →  16.lease-asset · Vercel 프로젝트 lease-asset (12-01). 주소가 다르면 아래 세 곳만 고칠 것 -->
+    <article class="card card--house card--wide reveal" style="animation-delay:.27s">
       <div class="card__head">
         <div class="card__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1173,22 +1174,22 @@ footer b{ color:var(--text-2); font-weight:700; }
         </div>
         <div class="card__titles">
           <h2 class="card__title">
-            <a href="https://lease-fiti.vercel.app/">임차관리 시스템</a>
+            <a href="https://lease-asset.vercel.app/">임차관리 시스템</a>
             <span class="arrow" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
             </span>
           </h2>
-          <p class="card__desc">본원 · 지원 · 시험인증센터의 자가 · 임차 · 임대 계약을 한곳에서 — 만료 · 확인필요 알림, 계약기간 칸표, 2027 임차료 예산 대비. 전략구매팀 전용.</p>
+          <p class="card__desc">본원 · 지원 · 시험인증센터의 자가 · 임차 · 임대 계약을 한곳에서 — 연장중 · 만료예정 · 확인필요 알림, 계약기간 칸표, 임대료 이력, 2027 임차료 예산 대비. 전략구매팀 전용.</p>
         </div>
       </div>
       <div class="chips">
-        <a class="chip" href="https://lease-fiti.vercel.app/">계약현황</a>
-        <a class="chip" href="https://lease-fiti.vercel.app/">만료 · 갱신</a>
-        <a class="chip" href="https://lease-fiti.vercel.app/">2027 예산 대비</a>
+        <a class="chip" href="https://lease-asset.vercel.app/">계약현황</a>
+        <a class="chip" href="https://lease-asset.vercel.app/">연장 · 갱신</a>
+        <a class="chip" href="https://lease-asset.vercel.app/">2027 예산 대비</a>
       </div>
       <div class="card__meta">
         <span class="live">전략구매팀 전용</span>
-        <span class="host">lease-fiti.vercel.app</span>
+        <span class="host">lease-asset.vercel.app</span>
       </div>
     </article>
 
