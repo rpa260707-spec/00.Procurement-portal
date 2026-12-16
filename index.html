@@ -552,6 +552,7 @@ footer b{ color:var(--text-2); font-weight:700; }
   display:flex; align-items:center; gap:6px;
 }
 .livestat__foot.err{ color:var(--warn); }
+.livestat__grid--5{ grid-template-columns:repeat(5, minmax(0,1fr)); }
 
 /* ---------------- 박스히어로 입출고 내역 ---------------- */
 /* 박스히어로 「오늘」 카드 — 총 재고 수 · 입고 · 출고 */
@@ -1186,6 +1187,17 @@ footer b{ color:var(--text-2); font-weight:700; }
         <a class="chip" href="https://lease-asset.vercel.app/">계약현황</a>
         <a class="chip" href="https://lease-asset.vercel.app/">연장 · 갱신</a>
         <a class="chip" href="https://lease-asset.vercel.app/">2027 예산 대비</a>
+      </div>
+      <!-- 현황판 (12-16) — lease-asset /api/summary 가 건수 · 합계만 줍니다(상대방 · 주소 없음) -->
+      <div class="livestat" id="lease-live">
+        <div class="livestat__grid livestat__grid--5">
+          <a class="ls" href="https://lease-asset.vercel.app/"><span class="ls__k">사업장</span><span class="ls__v" id="l-total">—</span><span class="ls__s" id="l-kinds">&nbsp;</span></a>
+          <a class="ls" href="https://lease-asset.vercel.app/"><span class="ls__k">월 비용 (자가 · 임차)</span><span class="ls__v" id="l-cost">—</span><span class="ls__s">렌트비 + 관리비</span></a>
+          <a class="ls" href="https://lease-asset.vercel.app/"><span class="ls__k">연 환산</span><span class="ls__v" id="l-year">—</span><span class="ls__s">월 비용 × 12</span></a>
+          <a class="ls" href="https://lease-asset.vercel.app/"><span class="ls__k">임차 보증금</span><span class="ls__v" id="l-dep">—</span><span class="ls__s" id="l-depn">&nbsp;</span></a>
+          <a class="ls" href="https://lease-asset.vercel.app/"><span class="ls__k">임대수입 (월)</span><span class="ls__v" id="l-inc">—</span><span class="ls__s">제기동 사옥 등</span></a>
+        </div>
+        <div class="livestat__foot" id="l-foot">현황 불러오는 중…</div>
       </div>
       <div class="card__meta">
         <span class="live">전략구매팀 전용</span>
@@ -1927,6 +1939,23 @@ footer b{ color:var(--text-2); font-weight:700; }
       renderHouse(s);
     })
     .catch(function(){ failHouse('사택 현황을 불러오지 못했습니다. 대시보드에서 확인하세요.'); });
+
+  /* 임차관리 현황판 (12-16) — 건수 · 합계만. 조치 필요 칸은 일부러 뺐습니다(사용자 지시) */
+  fetch('https://lease-asset.vercel.app/api/summary', { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(s){
+      if(!s || s.success !== true) throw new Error('bad payload');
+      $('#l-total').innerHTML = num(s.total) + '<span class="unit">곳</span>';
+      $('#l-kinds').textContent = '자가 ' + num(s.own) + ' · 임차 ' + num(s.lease) + ' · 임대 ' + num(s.out);
+      $('#l-cost').textContent = won(s.monthlyCost);
+      $('#l-year').textContent = won(s.yearlyCost);
+      $('#l-dep').textContent = won(s.leaseDeposit);
+      $('#l-depn').textContent = '임차 ' + num(s.lease) + '곳 합계';
+      $('#l-inc').textContent = won(s.rentIncome);
+      var f = $('#l-foot'); f.className = 'livestat__foot';
+      f.textContent = '임차관리 시스템 실시간 · ' + (s.source === 'saved' ? '저장 ' + String(s.savedAt || '').slice(0,10).replace(/-/g,'.') : '처음 자료(엑셀 2026.12.01)') + ' 기준';
+    })
+    .catch(function(){ var f = $('#l-foot'); f.className = 'livestat__foot err'; f.textContent = '임차 현황을 불러오지 못했습니다. 임차관리 시스템에서 확인하세요.'; });
 
   /* ---------------- 2-1. 입찰구매 현황 (씨마켓 요약) ----------------
      씨마켓 바이어 대시보드는 로그인 뒤에 있는 데이터라 포털에서 직접 못 읽습니다.
