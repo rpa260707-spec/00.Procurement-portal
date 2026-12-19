@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀별 매출 대비 구매</title>
+<!--
+  팀별 매출 대비 구매 (11-30 — 구매현황 index.html 에서 떼어 별도 페이지로)
+  · 매출 = BI(bi.fiti.re.kr) 팀별 실적. 사내망이라 Vercel 이 못 읽어, 사내 PC 작업 스케줄러
+    (38.구매시스템_개발/15.BI실적/bi_push.js)가 매일 /api/bi 로 올린다. 「BI 붙여넣기」는 예비.
+  · 구매 = 구매현황과 같은 서버 자료(/api/state 의 dashboard_db). 같은 해 1/1 ~ BI 기준일 발주금액.
+  · 단위: BI 는 천원, 화면은 백만원.
+-->
+<style>
+  :root{--ink:#1e293b;--mute:#64748b;--line:#e2e8f0;--bg:#f6f8fb;--card:#fff;--acc:#4f46e5;--head:#eef2ff;--warn:#fffbeb;--bad:#e11d48;--good:#059669}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e2e8f0;--mute:#94a3b8;--line:#334155;--bg:#0b0f16;--card:#111827;--head:#1e1b4b;--warn:#3b2f0b}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+  header{background:#0f172a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:18px}
+  header p{margin:2px 0 0;font-size:11px;color:#94a3b8}
+  header nav{display:flex;gap:8px;flex-wrap:wrap}
+  header a,header button{font:inherit;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);border:0;border-radius:8px;padding:7px 12px;text-decoration:none;cursor:pointer}
+  header button.pri{background:var(--acc)}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12px;color:var(--mute)}
+  .pill{background:var(--head);border-radius:999px;padding:3px 10px;font-weight:700;color:var(--ink)}
+  .wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+  th{font-size:12px;color:var(--mute);text-align:right;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td:first-child{font-weight:700}
+  tr.flag td{background:var(--warn)}
+  tr.tot td{font-weight:800;background:var(--head)}
+  .tag{font-size:10px;font-weight:800;color:#b45309;margin-left:4px}
+  .bad{color:var(--bad)} .bad.b{font-weight:800} .good{color:var(--good);font-weight:700}
+  .note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.7}
+  .empty{text-align:center;color:var(--mute);padding:28px 0}
+  #paste{display:none;background:var(--head);border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px}
+  #paste.on{display:block}
+  #paste textarea{width:100%;min-height:120px;font:12px monospace;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--card);color:var(--ink)}
+  #paste input{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--card);color:var(--ink)}
+  #paste .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+  #paste button{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;background:var(--card);color:var(--ink)}
+  #paste button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+  footer{text-align:center;font-size:12px;color:var(--mute);padding:20px 16px 32px}
+  @media (max-width:640px){header p{display:none}header h1{font-size:16px}main{padding:12px 16px}.card{padding:12px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>팀별 매출 대비 구매</h1>
+    <p>사업지원본부 · 전략구매팀 · v1.0</p>
+  </div>
+  <nav>
+    <a href="https://fiti-procurement-portal.vercel.app/">← 업무포털</a>
+    <a href="./">구매현황</a>
+    <button type="button" class="pri" id="btnPaste">BI 붙여넣기</button>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <div class="meta"><span class="pill" id="asOf">BI 자료 불러오는 중…</span><span id="buyAsOf"></span></div>
+
+    <div id="paste">
+      <div>BI 포털의 <b>목표대비 실적 → 팀별 실적</b> 표와 <b>사업팀 실적 → 팀별 실적</b>(전년대비) 표를 각각 전체 선택하여 복사한 뒤 붙여 넣는다. 두 표를 한 번에 붙여 넣어도 된다. 단위는 천원이다.</div>
+      <div class="row"><label>기준일 <input id="pDate" type="date"></label></div>
+      <textarea id="pText" placeholder="팀명 · 목표 · 결과 … 표를 붙여 넣으십시오"></textarea>
+      <div class="row"><button class="pri" type="button" id="pApply">반영</button><button type="button" id="pClose">닫기</button><span id="pMsg"></span></div>
+    </div>
+
+    <div class="wrap">
+      <table>
+        <thead><tr><th>팀</th><th>매출</th><th>목표 달성</th><th>매출 전년비</th><th>구매</th><th>구매 전년비</th><th>구매율</th></tr></thead>
+        <tbody id="body"><tr><td colspan="7" class="empty">불러오는 중…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+</main>
+
+<footer>(재)FITI시험연구원 사업지원본부 · 전략구매팀 · 팀별 매출 대비 구매 v1.0 · 문의 : 전략구매팀 (내선 8124)</footer>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const num = (s) => { const v = Number(String(s).replace(/[,\s]/g, '')); return isFinite(v) ? v : 0; };
+  const p2 = (n) => String(n).padStart(2, '0');
+  const isoOf = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  // 날짜 글 → YYYY-MM-DD (엑셀 일련번호 · 2026.09.30 · 2026-09-30 모두)
+  const iso = (v) => {
+    if (typeof v === 'number' && v > 30000 && v < 80000) return isoOf(new Date(Math.round((v - 25569) * 864e5)));
+    const m = String(v || '').match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);
+    return m ? m[1] + '-' + p2(+m[2]) + '-' + p2(+m[3]) : '';
+  };
+  // 구매 부서명 ↔ BI 팀명: 가운뎃점 · 공백 · 꼬리(팀/센터/시험인증센터/디지털/충청/검사) 무시
+  const norm = (s) => String(s || '').replace(/[·ㆍ•\s]/g, '').replace(/시험인증센터$|센터$|팀$/, '').replace(/디지털$|충청$|검사$/, '');
+
+  let BI = null;     // { asOf, text, savedAt, rows }
+  let DB = [];       // [{date, dept, amt}]
+
+  // BI 표 글(탭 구분) → { 팀: {target, rev, prev} }
+  //   목표대비 표: 월목표 월결과 월% | 누계목표 누계결과 누계% | 연간…
+  //   전년대비 표: 일25 일26 % | 월25 월26 % | 누계25 누계26 %
+  function parse(text) {
+    const rows = {}; let mode = '', nB = 0, nR = 0;
+    String(text || '').split(/\r?\n/).forEach((line) => {
+      if (/증감율|\d{4}년\s*\t?\s*\d{4}년/.test(line)) { mode = 'R'; return; }
+      if (/목표/.test(line)) { mode = 'B'; return; }
+      const c = line.split('\t').map((x) => x.trim()).filter((x) => x !== '');
+      if (c.length < 10 || /^[\d,.\-]+$/.test(c[0]) || /소계|총계|팀명/.test(c[0])) return;
+      const v = c.slice(1).map(num), r = rows[c[0]] || (rows[c[0]] = {});
+      if (mode === 'B') { r.target = v[3]; r.rev = v[4]; nB++; }
+      else if (mode === 'R') { r.prev = v[6]; r.rev = v[7]; nR++; }
+    });
+    return { rows, nB, nR };
+  }
+
+  function render() {
+    const body = $('body');
+    if (!BI || !BI.rows || !Object.keys(BI.rows).length) {
+      body.innerHTML = '<tr><td colspan="7" class="empty">BI 자료가 아직 없다. 「BI 붙여넣기」로 넣거나, 사내 PC 자동 전송(매일 08:30)을 기다린다.</td></tr>';
+      return;
+    }
+    const st = BI, y = Number(st.asOf.slice(0, 4)), md = st.asOf.slice(5);
+    let lastBuy = '';
+    DB.forEach((d) => { if (d.date > lastBuy) lastBuy = d.date; });
+    // 구매 자료가 BI 기준일보다 짧으면 전년도도 같은 길이로 맞춰야 전년비가 공정하다
+    const end = lastBuy && lastBuy < st.asOf ? lastBuy : st.asOf;
+    const cur = {}, old = {};
+    DB.forEach((d) => {
+      const k = norm(d.dept);
+      if (d.date >= y + '-01-01' && d.date <= st.asOf) cur[k] = (cur[k] || 0) + d.amt;
+      else if (d.date >= (y - 1) + '-01-01' && d.date <= (y - 1) + end.slice(4)) old[k] = (old[k] || 0) + d.amt;
+    });
+    const used = {};
+    const rows = Object.keys(st.rows).map((t) => {
+      const r = st.rows[t], k = norm(t);
+      if (r.rev > 0) used[k] = 1;   // 사업(매출)이 있는 팀만 표에 — 매출 0 인 시험팀 · 지원부서는 아래 줄로
+      return { t, rev: (r.rev || 0) * 1000, target: (r.target || 0) * 1000, prev: (r.prev || 0) * 1000, buy: cur[k] || 0, buyPrev: old[k] || 0 };
+    }).filter((r) => r.rev > 0).sort((a, b) => b.buy - a.buy);
+    const m = (v) => Math.round(v / 1e6).toLocaleString();
+    const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+    const chg = (a, b) => { if (!b) return a ? '신규' : '-'; const g = a / b; return g >= 3 ? g.toFixed(1) + '배' : (g >= 1 ? '+' : '') + Math.round((g - 1) * 100) + '%'; };
+    const totRev = rows.reduce((s, r) => s + r.rev, 0), totBuy = rows.reduce((s, r) => s + r.buy, 0);
+    body.innerHTML = rows.map((r) => {
+      const flag = r.buyPrev && r.buy / r.buyPrev >= 3 && r.prev && r.rev < r.prev;   // 매출 줄었는데 구매 3배 이상
+      const rate = r.rev ? r.buy / r.rev : 0;
+      return '<tr' + (flag ? ' class="flag"' : '') + '><td>' + r.t + (flag ? '<span class="tag">확인</span>' : '') + '</td>'
+        + '<td>' + m(r.rev) + '</td>'
+        + '<td class="' + (r.target && r.rev >= r.target ? 'good' : '') + '">' + pct(r.rev, r.target) + '</td>'
+        + '<td class="' + (r.prev && r.rev < r.prev ? 'bad' : '') + '">' + chg(r.rev, r.prev) + '</td>'
+        + '<td><b>' + m(r.buy) + '</b></td>'
+        + '<td>' + chg(r.buy, r.buyPrev) + '</td>'
+        + '<td class="' + (rate >= .3 ? 'bad b' : '') + '">' + (r.rev ? (rate * 100).toFixed(1) + '%' : '-') + '</td></tr>';
+    }).join('') + '<tr class="tot"><td>합계(표의 팀)</td><td>' + m(totRev) + '</td><td></td><td></td><td>' + m(totBuy) + '</td><td></td><td>' + (totRev ? (totBuy / totRev * 100).toFixed(1) + '%' : '-') + '</td></tr>';
+    const extra = Object.keys(cur).filter((k) => !used[k] && cur[k] >= 1e6).sort((a, b) => cur[b] - cur[a]);
+    $('asOf').textContent = 'BI ' + st.asOf + ' 누계 · 백만원' + (st.savedAt ? ' · 받음 ' + st.savedAt : '');
+    $('buyAsOf').textContent = lastBuy ? '구매 자료 ' + lastBuy + ' 까지' : '구매 자료 없음';
+    $('note').innerHTML = '매출 = BI 계산서 발행 기준 누계, 구매 = 1/1~' + end.slice(5).replace('-', '/') + ' 발주금액. 전년비는 전년 같은 기간과 비교한다. '
+      + '<b style="color:#b45309">확인</b> = 매출은 줄었는데 구매가 3배 이상 늘어난 팀. 구매율 30% 이상은 빨간 글씨.'
+      + (end !== st.asOf ? '<br><span class="bad b">구매 자료는 ' + lastBuy + ' 까지다 — 매출(' + st.asOf + ')보다 기간이 짧아 구매율이 낮게 나온다. 구매현황에 구매통계를 새로 넣을 것.</span>' : '')
+      + (extra.length ? '<br>매출이 없는 부서(시험팀 · 지원부서) 구매: ' + extra.slice(0, 12).map((k) => k + ' ' + m(cur[k])).join(' · ') : '');
+  }
+
+  // ── 붙여넣기(예비) ──
+  $('btnPaste').onclick = () => { $('paste').classList.add('on'); $('pDate').value = (BI && BI.asOf) || isoOf(new Date()); $('pText').value = ''; $('pMsg').textContent = ''; $('pText').focus(); };
+  $('pClose').onclick = () => $('paste').classList.remove('on');
+  $('pApply').onclick = () => {
+    const asOf = $('pDate').value;
+    if (!asOf) { $('pMsg').textContent = '기준일을 넣으십시오.'; return; }
+    let text = $('pText').value || '';
+    const p = parse(text);
+    if (!p.nB && !p.nR) { $('pMsg').textContent = '표를 읽지 못했습니다. 머리글(목표 · 결과 / 2025년 · 2026년)까지 함께 복사하십시오.'; return; }
+    if (BI && BI.asOf === asOf && BI.text) text = BI.text + '\n' + text;   // 두 표를 따로 붙여도 합쳐짐
+    BI = { asOf, text, rows: parse(text).rows, savedAt: '' };
+    render();
+    $('pMsg').textContent = '목표대비 ' + p.nB + '팀 · 전년대비 ' + p.nR + '팀 — 서버 저장 중…';
+    fetch('/api/bi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ asOf, text, savedBy: '붙여넣기' }) })
+      .then((r) => r.json()).then((j) => { $('pMsg').textContent = j && j.success ? '서버에 저장했습니다.' : ('이 화면에만 반영 — ' + ((j && j.message) || '저장 실패')); })
+      .catch(() => { $('pMsg').textContent = '이 화면에만 반영 — 서버 저장 실패'; });
+  };
+
+  // ── 불러오기: 구매(/api/state) + BI(/api/bi) ──
+  const loadBuy = fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+    const raw = j && j.keys && j.keys.dashboard_db;
+    const arr = typeof raw === 'string' ? JSON.parse(raw) : (raw || []);
+    DB = arr.map((r) => Array.isArray(r)
+      ? { date: iso(r[0]), dept: r[1], amt: Number(r[7]) || 0 }
+      : { date: iso(r.date), dept: r.dept, amt: Number(r.amt) || 0 }).filter((d) => d.date);
+  }).catch(() => { DB = []; });
+  const loadBi = fetch('/api/bi', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+    if (j && j.text && j.asOf) BI = { asOf: j.asOf, text: j.text, savedAt: j.savedAt, rows: parse(j.text).rows };
+  }).catch(() => {});
+  Promise.all([loadBuy, loadBi]).then(render);
+})();
+</script>
+</body>
+</html>
