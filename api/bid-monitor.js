@@ -147,6 +147,18 @@ export default async function handler(req, res) {
         payload.counts[k] = rows.length;
       }
 
+      // 12-19 — 진행단계별 건수(대시보드 「그룹웨어 입찰정보관리」 칸). 숫자만 받습니다
+      payload.steps = {};
+      for (const k of ['sent', 'today', 'closed', 'contract', 'failed', 'notSent', 'total']) {
+        payload.steps[k] = Math.max(0, Math.min(99999, Number(b.steps?.[k]) || 0));
+      }
+      payload.period = s(b.period, 40);
+      // 날짜 지정 집계용 [전송일, 마감일, 단계] — 날짜 형식 · 단계 이름만 통과
+      const D = /^\d{4}-\d{2}-\d{2}$/, K = new Set(['sent', 'closed', 'contract', 'failed', 'notSent']);
+      payload.days = (Array.isArray(b.days) ? b.days : []).slice(0, 20000)
+        .map((x) => [D.test(x?.[0]) ? x[0] : '', D.test(x?.[1]) ? x[1] : '', K.has(x?.[2]) ? x[2] : ''])
+        .filter((x) => x[2]);
+
       await blobTry((opt) => put(FILE_NAME, JSON.stringify(payload), {
         access: 'private', contentType: 'application/json', allowOverwrite: true, ...opt
       }));
