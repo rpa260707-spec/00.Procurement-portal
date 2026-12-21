@@ -2003,7 +2003,7 @@ footer b{ color:var(--text-2); font-weight:700; }
                 + '<span class="bfail__bar"><i style="width:' + pct.toFixed(1) + '%"></i></span>'
                 + '</div>';
             }).join('')
-        : '';
+        : '<div class="bfail__h">유찰 사유 분포<span>이번 기간 유찰 ' + num(tot) + '건</span></div>';   // 12-21 0건이어도 자리 유지
 
       $('#bid-meta').textContent = (b.period ? b.period + ' · ' : '')
         + (b.source || '씨마켓플레이스') + ' · ' + (b.asOf || '') + ' 기준';
@@ -2091,12 +2091,14 @@ footer b{ color:var(--text-2); font-weight:700; }
     });
     var today = new Date(); today.setHours(0,0,0,0);
     var out = { notSent:[], stalled:[], failed:[] }, total = 0, other = 0;
-    /* 12-19 진행단계별 건수 — 받은 파일 전체(구매업무 거르기 전). 그룹웨어 조회 조건 그대로 셉니다 */
+    /* 12-19 진행단계별 건수 — 12-21 부터 입찰-소모품만(구매업무 칸이 없으면 전체) */
     var steps = { sent:0, today:0, closed:0, contract:0, failed:0, notSent:0, total:0 }, dmin = null, dmax = null, days = [];
     lines.slice(hi + 1).forEach(function(c){
       function at(k){ return col[k] >= 0 && c[col[k]] != null ? String(c[col[k]]).replace(/\s+/g,' ').trim() : ''; }
       var prNo = at('prNo');
       if (!BM_PRNO.test(prNo)) return;
+      var work = at('work');
+      if (col.work >= 0 && work && !/소모품/.test(work)) { other++; return; }   // 12-21 입찰-소모품만 셉니다(사용자 지시)
       (function(){
         var st = at('state'), sp = at('step'), sd = bmDate(at('sendDt')), ed = bmDate(at('endDt'));
         var pd = bmDate(prNo.replace(/^\D+/, '').slice(0, 8));
@@ -2113,8 +2115,6 @@ footer b{ color:var(--text-2); font-weight:700; }
         var iso = function(d){ return d ? d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) : ''; };
         days.push([iso(sd), iso(ed), kk]);
       })();
-      var work = at('work');
-      if (col.work >= 0 && work && !/소모품/.test(work)) { other++; return; }
       total++;
       var rec = { prNo:prNo, item:at('item'), dept:at('dept'), emp:at('emp'), endDt:at('endDt'), step:at('step') };
       var send = bmDate(at('sendDt')), end = bmDate(at('endDt')), state = at('state');
@@ -2293,7 +2293,7 @@ footer b{ color:var(--text-2); font-weight:700; }
     });
     var one = f === to, lab = one ? (f === t ? '오늘' : f.slice(5).replace('-', '/')) : f.slice(5).replace('-', '/') + '~' + to.slice(5).replace('-', '/');
     var tile = function(k, v, sub, warn){ return '<div class="bkpi' + (warn ? ' warn' : '') + '"><span class="bkpi__k">' + k + '</span><span class="bkpi__v">' + (D.length ? num(v) : '—') + '<span class="unit">건</span></span>' + (sub ? '<span class="gwbid__s">' + sub + '</span>' : '') + '</div>'; };
-    box.innerHTML = '<div class="gwbid__h"><b>그룹웨어 입찰정보관리</b>'
+    box.innerHTML = '<div class="gwbid__h"><b>그룹웨어 입찰정보관리 · 입찰-소모품</b>'
       + '<span>' + (gwData && gwData.asOf ? esc(gwData.asOf) + ' 올림' + (gwData.period ? ' · 등록 ' + esc(gwData.period) : '') : '아직 올린 자료가 없습니다') + '</span>'
       + '<label>날짜 <input type="date" id="gw-from" value="' + f + '"> ~ <input type="date" id="gw-to" value="' + to + '"></label>'
       + '<button type="button" id="gw-today">오늘</button><button type="button" id="gw-up">엑셀로 갱신</button></div>'
