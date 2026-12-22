@@ -153,10 +153,10 @@ export default async function handler(req, res) {
         payload.steps[k] = Math.max(0, Math.min(99999, Number(b.steps?.[k]) || 0));
       }
       payload.period = s(b.period, 40);
-      // 날짜 지정 집계용 [전송일, 마감일, 단계] — 날짜 형식 · 단계 이름만 통과
+      // 날짜 지정 집계용 [전송일, 마감일, 단계, 등록일(12-22)] — 날짜 형식 · 단계 이름만 통과
       const D = /^\d{4}-\d{2}-\d{2}$/, K = new Set(['sent', 'closed', 'contract', 'failed', 'notSent']);
       payload.days = (Array.isArray(b.days) ? b.days : []).slice(0, 20000)
-        .map((x) => [D.test(x?.[0]) ? x[0] : '', D.test(x?.[1]) ? x[1] : '', K.has(x?.[2]) ? x[2] : ''])
+        .map((x) => [D.test(x?.[0]) ? x[0] : '', D.test(x?.[1]) ? x[1] : '', K.has(x?.[2]) ? x[2] : '', D.test(x?.[3]) ? x[3] : ''])
         .filter((x) => x[2]);
 
       await blobTry((opt) => put(FILE_NAME, JSON.stringify(payload), {

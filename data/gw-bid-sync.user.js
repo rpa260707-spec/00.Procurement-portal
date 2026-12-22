@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FITI 그룹웨어 입찰정보 → 포털 자동 전송
 // @namespace    fiti-procurement
-// @version      1.0
+// @version      1.1
 // @description  입찰정보관리(CDTS5122)에서 「조회」하면 받아 온 목록을 업무포털 그룹웨어 칸으로 보냅니다
 // @match        https://gw.fiti.re.kr/*
 // @run-at       document-start
@@ -98,7 +98,7 @@
       else if (sd || /전송|진행중/.test(st + sp)) { kk = 'sent'; if (ed && ed.getTime() === today.getTime()) steps.today++; }
       else kk = 'notSent';
       steps[kk]++;
-      days.push([iso(sd), iso(ed), kk]);
+      days.push([iso(sd), iso(ed), kk, iso(pd)]);
       total++;
       var rec = { prNo: prNo, item: at('item'), dept: at('dept'), emp: at('emp'), endDt: at('endDt'), step: sp };
       var base = ed || pd;
