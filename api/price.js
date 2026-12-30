@@ -18,11 +18,6 @@ function setHeaders(res) {
   res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=60');
 }
 
-function countMatches(text, re) {
-  const m = text.match(re);
-  return m ? m.length : 0;
-}
-
 export default async function handler(req, res) {
   setHeaders(res);
 
@@ -61,9 +56,12 @@ export default async function handler(req, res) {
     if (up) up.rows.forEach((x) => { if (x.code) codeSet.add(x.code); });
     const codes = codeSet.size;
 
-    const y2026 = up
-      ? up.rows.filter((x) => x.y && x.y['2026']).length
-      : countMatches(html, /"2026":\[/g);
+    // 자료에 있는 가장 최근 해 — 2027 자료를 올리면 저절로 2027 이 됩니다
+    const yearHits = {};
+    if (up) up.rows.forEach((x) => Object.keys(x.y || {}).forEach((k) => { yearHits[k] = (yearHits[k] || 0) + 1; }));
+    else for (const m of html.matchAll(/"(20\d\d)":\[/g)) yearHits[m[1]] = (yearHits[m[1]] || 0) + 1;
+    const year = Object.keys(yearHits).sort().pop() || '';
+    const yearCount = yearHits[year] || 0;
 
     /* 품목별 발주 기록을 훑어 상위 목록을 만듭니다.
        페이지 안 레코드 형태:
@@ -149,7 +147,7 @@ export default async function handler(req, res) {
       fromUpload: !!up,
       ordered,   // 발주 이력 품목 수
       codes,     // 단가 정보 보유 품목코드 수
-      y2026,     // 26년 발주 실적이 있는 품목 수
+      year, yearCount,   // 가장 최근 해 · 그 해 발주 실적이 있는 품목 수
       totalAmount,
       expensive: byPrice,  // 단가 높은 품목
       frequent: byCount,   // 자주 사는 품목 (단가 높은 순)
