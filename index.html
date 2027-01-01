@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>전략구매팀 업무포털 · FITI시험연구원</title>
+<title>전략구매팀 업무포털(FITI)</title>
 <meta name="description" content="(재)FITI시험연구원 사업지원본부 전략구매팀 업무포털. 전략구매팀 업무 매뉴얼, FITI시험연구원 구매현황, 화환 배송 관리 시스템, 비거주지 근무직원 사택 임차현황, 소모품 가격검색, 씨마켓 입찰현황, 재고관리(박스히어로)" />
 <meta name="theme-color" content="#0b2a4a" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -922,7 +922,7 @@ body{background:var(--f-bg)!important;background-image:none!important;color:var(
 .rail svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rail button{margin-top:auto;flex:none;height:44px;border:0;border-radius:0;background:rgba(255,255,255,.08);color:#d5e3f1;cursor:pointer;display:grid;place-items:center}
 body{padding-left:200px}
-body.slim{padding-left:60px}.slim .rail{width:60px}.slim .rail a{padding-inline:20px}.slim .rail a span,.slim .rail__b{visibility:hidden}.slim .rail__b{padding-inline:0}.slim .rail button svg{transform:rotate(180deg)}
+body.slim{padding-left:60px}.slim .rail{width:60px}.slim .rail a{padding-inline:20px}.slim .rail:not(:hover,:has(:focus-visible)) :is(a span,.rail__b){visibility:hidden}.slim .rail:is(:hover,:has(:focus-visible)){width:200px;z-index:60;box-shadow:4px 0 16px rgba(16,36,64,.25)}@media (prefers-reduced-motion:no-preference){.rail{transition:width .15s}}.slim .rail button svg{transform:rotate(180deg)}
 body.norail,body.board-mode{padding-left:0}.norail .rail,.board-mode .rail{display:none}
 @media (max-width:1023px){body,body.slim{padding-left:0}.rail{display:none}}
 @media print{body,body.slim{padding-left:0!important}.rail{display:none!important}}
@@ -960,10 +960,10 @@ body.norail,body.board-mode{padding-left:0}.norail .rail,.board-mode .rail{displ
 <a href="https://biportal-fiti.vercel.app/" title="BI 대시보드"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" fill-opacity=".24"><rect x="3" y="12.500" width="4.500" height="8.500" rx="1.200"/><rect x="9.750" y="8" width="4.500" height="13" rx="1.200"/><rect x="16.500" y="3" width="4.500" height="18" rx="1.200"/></g></svg><span>BI 대시보드</span></a>
 <button type="button" id="railBtn" aria-label="메뉴 접기 · 펼치기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
 </nav>
-<script>(function(){var b=document.body,K='fiti.rail',v=null;try{v=localStorage.getItem(K);
+<script>(function(){var b=document.body,K='fiti.rail2',v=null;try{v=localStorage.getItem(K);
 /* 수요부서 포털에서 넘어온 사람에게는 내부 시스템 메뉴를 보이지 않음 */
 if(/[?&]from=dept/.test(location.search)||sessionStorage.getItem('fiti.portalBack'))b.classList.add('norail')}catch(e){}
-if(v?v==='0':false)b.classList.add('slim');
+if(v!=='1')b.classList.add('slim');
 document.getElementById('railBtn').onclick=function(){var s=b.classList.toggle('slim');try{localStorage.setItem(K,s?'0':'1')}catch(e){}window.dispatchEvent(new Event('resize'))}})()</script>
 
 
